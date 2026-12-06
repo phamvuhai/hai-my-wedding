@@ -1,4 +1,6 @@
 (() => {
+  const mobile = /Android|iPhone|iPad|iPod/i.test(window.navigator?.userAgent || '') ||
+    !!window.matchMedia?.('(pointer: coarse)').matches;
   const tracks = {
     vi: {
       sources:['__kGJZ-kPno'],
@@ -17,8 +19,8 @@
       end:135
     },
     en: {
-      // Official video first; official album audio is the automatic fallback.
-      sources:['06-XXOTP3Gc','yxJ5Uh2bnWg'],
+      // Prefer the official album audio on mobile; retain the official video as fallback.
+      sources:mobile ? ['yxJ5Uh2bnWg','06-XXOTP3Gc'] : ['06-XXOTP3Gc','yxJ5Uh2bnWg'],
       title:'Beautiful In White',
       artist:'Shane Filan',
       label:'ENGLISH WEDDING SONG',
@@ -56,6 +58,7 @@
   let fadeTimer = 0;
   let sourceIndex = 0;
   let loadWatchdog = 0;
+  let retrySource = false;
 
   function currentTrack(lang=currentLang) {
     return tracks[lang] || tracks.vi;
@@ -152,7 +155,7 @@
     clearWatchdog();
     loadWatchdog = setTimeout(() => {
       if (!playing && loading) tryNextSource();
-    },4200);
+    },currentLang === 'en' && mobile ? 18000 : 10000);
   }
 
   function loadTrack(lang=currentLang,{preserveSource=false}={}) {
@@ -175,8 +178,7 @@
       player.setVolume(100);
       player.loadVideoById({
         videoId:currentSource(track),
-        startSeconds:track.start,
-        suggestedQuality:'small'
+        startSeconds:track.start
       });
       startWatchdog();
     } catch {
@@ -185,6 +187,7 @@
   }
 
   function stop() {
+    retrySource = false;
     savePreference(true);
     playbackRequested = false;
     pendingStart = null;
@@ -202,13 +205,20 @@
       stop();
     } else {
       savePreference(false);
-      start(currentLang);
+      if (retrySource) {
+        retrySource = false;
+        playbackRequested = true;
+        loadTrack(currentLang,{preserveSource:true});
+      } else {
+        start(currentLang);
+      }
     }
   }
 
   function start(lang=currentLang) {
     if (musicDisabled) return;
     if (playbackRequested && (playing || loading) && lang === currentLang) return;
+    retrySource = false;
     playbackRequested = true;
     loadTrack(lang);
   }
@@ -260,6 +270,20 @@
             setPlaying(false);
           }
         },
+        onAutoplayBlocked() {
+          if (musicDisabled || !playbackRequested) return;
+          // Safari can reject an asynchronous load after the tap has expired.
+          // Reset the loading UI so the next deliberate tap retries the same source.
+          playbackRequested = false;
+          pendingStart = null;
+          retrySource = true;
+          clearWatchdog();
+          clearFade();
+          setLoading(false);
+          setPlaying(false);
+          dock.classList.add('has-playback-error');
+          try { player.pauseVideo(); } catch {}
+        },
         onError() {
           clearWatchdog();
           tryNextSource();
@@ -288,6 +312,7 @@
   document.addEventListener('wedding:language',event => {
     const lang=event.detail?.lang || window.WeddingI18n?.language || 'vi';
     if (lang === currentLang) return;
+    retrySource = false;
     const shouldResume=!musicDisabled && playbackRequested && (playing || loading);
     updateMeta(lang);
     if (shouldResume) loadTrack(lang);
