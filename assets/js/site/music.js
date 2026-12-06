@@ -37,6 +37,17 @@
   if (!dock || !toggleButton || !frame) return;
 
   let currentLang = window.WeddingI18n?.language || 'vi';
+  // Persist the visitor's explicit choice across languages and page loads.
+  const preferenceKey = 'wedding_music_preference';
+  let musicDisabled = false;
+  try { musicDisabled = localStorage.getItem(preferenceKey) === 'off'; } catch {}
+  let playbackRequested = false;
+
+  function savePreference(disabled) {
+    musicDisabled = disabled;
+    try { localStorage.setItem(preferenceKey, disabled ? 'off' : 'on'); } catch {}
+  }
+
   let playing = false;
   let loading = false;
   let player = null;
@@ -95,7 +106,7 @@
   }
 
   function restartSegment(track=currentTrack()) {
-    if (!player || !playing) return;
+    if (musicDisabled || !playbackRequested || !player || !playing) return;
     try {
       player.setVolume(100);
       player.seekTo(track.start,true);
@@ -120,8 +131,10 @@
   }
 
   function tryNextSource() {
+    if (musicDisabled || !playbackRequested) return false;
     const track = currentTrack();
     if (sourceIndex + 1 >= track.sources.length) {
+      playbackRequested = false;
       clearWatchdog();
       setLoading(false);
       setPlaying(false);
@@ -143,6 +156,7 @@
   }
 
   function loadTrack(lang=currentLang,{preserveSource=false}={}) {
+    if (musicDisabled || !playbackRequested) return;
     const track = preserveSource ? currentTrack(lang) : updateMeta(lang);
     if (!preserveSource) sourceIndex = 0;
 
@@ -171,6 +185,8 @@
   }
 
   function stop() {
+    savePreference(true);
+    playbackRequested = false;
     pendingStart = null;
     clearFade();
     clearWatchdog();
@@ -185,8 +201,16 @@
     if (playing || loading) {
       stop();
     } else {
-      loadTrack(currentLang);
+      savePreference(false);
+      start(currentLang);
     }
+  }
+
+  function start(lang=currentLang) {
+    if (musicDisabled) return;
+    if (playbackRequested && (playing || loading) && lang === currentLang) return;
+    playbackRequested = true;
+    loadTrack(lang);
   }
 
   function setupPlayer() {
@@ -208,7 +232,7 @@
       events:{
         onReady() {
           apiReady = true;
-          if (pendingStart) {
+          if (pendingStart && !musicDisabled && playbackRequested) {
             const pending = pendingStart;
             pendingStart = null;
             loadTrack(pending.lang,{preserveSource:pending.preserveSource});
@@ -217,6 +241,14 @@
         onStateChange(event) {
           const YTState = window.YT?.PlayerState;
           if (!YTState) return;
+
+          // A delayed YouTube event must never undo an explicit OFF.
+          if (musicDisabled || !playbackRequested) {
+            if (event.data === YTState.PLAYING || event.data === YTState.BUFFERING) {
+              try { player.pauseVideo(); } catch {}
+            }
+            return;
+          }
 
           if (event.data === YTState.PLAYING) {
             clearWatchdog();
@@ -255,7 +287,8 @@
 
   document.addEventListener('wedding:language',event => {
     const lang=event.detail?.lang || window.WeddingI18n?.language || 'vi';
-    const shouldResume=playing || loading;
+    if (lang === currentLang) return;
+    const shouldResume=!musicDisabled && playbackRequested && (playing || loading);
     updateMeta(lang);
     if (shouldResume) loadTrack(lang);
   });
@@ -278,7 +311,7 @@
   setPlaying(false);
 
   window.WeddingMusic={
-    start:loadTrack,
+    start,
     stop,
     toggle,
     get playing(){return playing;},
