@@ -19,8 +19,8 @@
       end:135
     },
     en: {
-      // Prefer the official album audio on mobile; retain the official video as fallback.
-      sources:mobile ? ['yxJ5Uh2bnWg','06-XXOTP3Gc'] : ['06-XXOTP3Gc','yxJ5Uh2bnWg'],
+      // Universal Music Group album audio first on mobile; retain existing official sources.
+      sources:mobile ? ['0eDHYYmjbWU','yxJ5Uh2bnWg','06-XXOTP3Gc'] : ['06-XXOTP3Gc','0eDHYYmjbWU','yxJ5Uh2bnWg'],
       title:'Beautiful In White',
       artist:'Shane Filan',
       label:'ENGLISH WEDDING SONG',
@@ -284,7 +284,10 @@
           dock.classList.add('has-playback-error');
           try { player.pauseVideo(); } catch {}
         },
-        onError() {
+        onError(event) {
+          if (currentLang === 'en' && playbackRequested && !musicDisabled) {
+            console.warn('Wedding English music playback error', {source:currentSource(),code:event?.data});
+          }
           clearWatchdog();
           tryNextSource();
         }
