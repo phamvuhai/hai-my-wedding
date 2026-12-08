@@ -580,13 +580,14 @@
   }
 
   function exportGuests() {
-    const headers=['guest_name','phone','event_choice','max_guests','internal_note','invite_url','is_active','import_source','rsvp_status','rsvp_guest_count','created_at'];
+    const headers=['guest_name','phone','event_choice','max_guests','internal_note','invite_url','is_active','import_source','rsvp_status','rsvp_guest_count','created_at','open_count','opened_at','last_opened_at'];
     const rows=(A.guests || []).map(g => {
       const latest=rsvpByInvite.get(g.id);
       return [
         g.guest_name,g.phone || '',g.event_choice,g.max_guests,g.internal_note || '',
         inviteUrl(g),g.is_active,g.import_source || 'manual',
-        latest?.attendance || 'pending',latest?.guest_count ?? '',g.created_at
+        latest?.attendance || 'pending',latest?.guest_count ?? '',g.created_at,
+        g.open_count ?? 0,g.opened_at || '',g.last_opened_at || ''
       ];
     });
     downloadCsv('hai-my-wedding-guests.csv',headers,rows);
