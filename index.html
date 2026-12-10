@@ -462,7 +462,7 @@
     <section id="weddingFilm" aria-label="Wedding film" style="padding:clamp(20px,4vw,48px) 16px;">
       <div id="weddingFilmPlayer" style="position:relative;width:100%;max-width:960px;margin:0 auto;aspect-ratio:16/9;min-height:200px;background:#21191e;border-radius:12px;overflow:hidden;">
         <button id="weddingFilmPlay" type="button" aria-label="Play wedding film" style="position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:#21191e;cursor:pointer;display:grid;place-items:center;">
-          <img src="https://i.ytimg.com/vi/ylxPqzoy5hE/hqdefault.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;">
+          <img id="weddingFilmCover" src="https://uxyfhgtxfodnjzwlggnc.supabase.co/storage/v1/object/public/wedding-gallery/pre-wedding/0ca51313-ddf9-4d69-a1ec-b72343de79bf.webp" alt="" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;">
           <span aria-hidden="true" style="position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(35,23,30,.76);border:1px solid rgba(255,255,255,.8);color:white;">
             <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" focusable="false"><path d="M8 4v16l13-8z"/></svg>
           </span>
@@ -558,6 +558,12 @@
       const button = document.getElementById('weddingFilmPlay');
       const host = document.getElementById('weddingFilmPlayer');
       if (!button || !host) return;
+      const cover = document.getElementById('weddingFilmCover');
+      if (cover) {
+        const hideBrokenCover = () => { cover.style.display = 'none'; };
+        cover.addEventListener('error', hideBrokenCover, {once:true});
+        if (cover.complete && !cover.naturalWidth) hideBrokenCover();
+      }
       const localize = () => {
         const lang = window.WeddingI18n?.language || document.documentElement.lang;
         const labels = {vi:'Phát video cưới', en:'Play wedding film', ja:'ウェディングムービーを再生', jp:'ウェディングムービーを再生'};
