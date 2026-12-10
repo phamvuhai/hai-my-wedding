@@ -458,6 +458,17 @@
         </header>
       </div>
     </section>
+    <!-- Wedding film: load the embedded player only when a guest chooses to watch. -->
+    <section id="weddingFilm" aria-label="Wedding film" style="padding:clamp(20px,4vw,48px) 16px;">
+      <div id="weddingFilmPlayer" style="position:relative;width:100%;max-width:960px;margin:0 auto;aspect-ratio:16/9;min-height:200px;background:#21191e;border-radius:12px;overflow:hidden;">
+        <button id="weddingFilmPlay" type="button" aria-label="Play wedding film" style="position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:#21191e;cursor:pointer;display:grid;place-items:center;">
+          <img src="https://i.ytimg.com/vi/ylxPqzoy5hE/hqdefault.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;">
+          <span aria-hidden="true" style="position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(35,23,30,.76);border:1px solid rgba(255,255,255,.8);color:white;">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" focusable="false"><path d="M8 4v16l13-8z"/></svg>
+          </span>
+        </button>
+      </div>
+    </section>
   </main>
 
   <section class="album-overlay" id="albumOverlay" aria-hidden="true">
@@ -542,5 +553,30 @@
   <script src="/assets/js/site/scroll-motion.js"></script>
   <script src="/assets/js/site/romantic-motion.js"></script>
   <script src="/assets/js/site/particle-heart.js"></script>
+  <script>
+    (() => {
+      const button = document.getElementById('weddingFilmPlay');
+      const host = document.getElementById('weddingFilmPlayer');
+      if (!button || !host) return;
+      const localize = () => {
+        const lang = window.WeddingI18n?.language || document.documentElement.lang;
+        const labels = {vi:'Phát video cưới', en:'Play wedding film', ja:'ウェディングムービーを再生', jp:'ウェディングムービーを再生'};
+        button.setAttribute('aria-label', labels[lang] || labels.en);
+      };
+      localize();
+      document.addEventListener('wedding:language', localize);
+      button.addEventListener('click', () => {
+        const frame = document.createElement('iframe');
+        frame.title = 'Hải & Mỹ — Wedding Film';
+        frame.src = 'https://www.youtube-nocookie.com/embed/ylxPqzoy5hE?autoplay=1&playsinline=1&controls=1&rel=0';
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;display:block;';
+        host.replaceChildren(frame);
+        frame.focus();
+      }, {once:true});
+    })();
+  </script>
 </body>
 </html>
