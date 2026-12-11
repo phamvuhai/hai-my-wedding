@@ -458,15 +458,13 @@
         </header>
       </div>
     </section>
-    <!-- Wedding film: load the embedded player only when a guest chooses to watch. -->
-    <section id="weddingFilm" aria-label="Wedding film" style="padding:clamp(20px,4vw,48px) 16px;">
+    <!-- Wedding film: direct YouTube player; no intermediate play button. -->
+    <section id="weddingFilm" aria-label="Video cưới Hải &amp; Mỹ" style="padding:clamp(20px,4vw,48px) 16px;">
       <div id="weddingFilmPlayer" style="position:relative;width:100%;max-width:960px;margin:0 auto;aspect-ratio:16/9;min-height:200px;background:#21191e;border-radius:12px;overflow:hidden;">
-        <button id="weddingFilmPlay" type="button" aria-label="Play wedding film" style="position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:#21191e;cursor:pointer;display:grid;place-items:center;">
-          <img id="weddingFilmCover" src="https://uxyfhgtxfodnjzwlggnc.supabase.co/storage/v1/object/public/wedding-gallery/pre-wedding/0ca51313-ddf9-4d69-a1ec-b72343de79bf.webp" alt="" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;">
-          <span aria-hidden="true" style="position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(35,23,30,.76);border:1px solid rgba(255,255,255,.8);color:white;">
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" focusable="false"><path d="M8 4v16l13-8z"/></svg>
-          </span>
-        </button>
+        <iframe id="weddingFilmFrame" title="Video cưới Hải &amp; Mỹ" loading="lazy"
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+          style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block;"></iframe>
       </div>
     </section>
   </main>
@@ -555,33 +553,55 @@
   <script src="/assets/js/site/particle-heart.js"></script>
   <script>
     (() => {
-      const button = document.getElementById('weddingFilmPlay');
-      const host = document.getElementById('weddingFilmPlayer');
-      if (!button || !host) return;
-      const cover = document.getElementById('weddingFilmCover');
-      if (cover) {
-        const hideBrokenCover = () => { cover.style.display = 'none'; };
-        cover.addEventListener('error', hideBrokenCover, {once:true});
-        if (cover.complete && !cover.naturalWidth) hideBrokenCover();
-      }
+      const frame = document.getElementById('weddingFilmFrame');
+      const section = document.getElementById('weddingFilm');
+      if (!frame || !section) return;
       const localize = () => {
         const lang = window.WeddingI18n?.language || document.documentElement.lang;
-        const labels = {vi:'Phát video cưới', en:'Play wedding film', ja:'ウェディングムービーを再生', jp:'ウェディングムービーを再生'};
-        button.setAttribute('aria-label', labels[lang] || labels.en);
+        const labels = {vi:'Video cưới Hải & Mỹ', en:'Hải & Mỹ — Wedding Film', ja:'ハイ＆ミーのウェディングムービー', jp:'ハイ＆ミーのウェディングムービー'};
+        const label = labels[lang] || labels.en;
+        frame.title = label;
+        section.setAttribute('aria-label', label);
       };
       localize();
       document.addEventListener('wedding:language', localize);
-      button.addEventListener('click', () => {
-        const frame = document.createElement('iframe');
-        frame.title = 'Hải & Mỹ — Wedding Film';
-        frame.src = 'https://www.youtube-nocookie.com/embed/ylxPqzoy5hE?autoplay=1&playsinline=1&controls=1&rel=0';
-        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-        frame.allowFullscreen = true;
-        frame.referrerPolicy = 'strict-origin-when-cross-origin';
-        frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;display:block;';
-        host.replaceChildren(frame);
-        frame.focus();
-      }, {once:true});
+
+      let player = null;
+      let frameLoaded = false;
+      const releaseMusic = () => window.WeddingMusic?.releaseAfterFilm?.();
+      function syncMusic(state) {
+        // YouTube: PLAYING=1, BUFFERING=3, PAUSED=2, ENDED=0.
+        if (state === 1 || state === 3) window.WeddingMusic?.suspendForFilm?.();
+        else if (state === 0 || state === 2 || state === -1 || state === 5) releaseMusic();
+      }
+      function attachPlayer() {
+        if (!frameLoaded || player || !window.YT?.Player) return;
+        player = new window.YT.Player(frame, {
+          events: {
+            onReady(event) { syncMusic(event.target.getPlayerState()); },
+            onStateChange(event) { syncMusic(event.data); },
+            onError: releaseMusic
+          }
+        });
+      }
+      frame.addEventListener('load', () => {
+        if (!frame.getAttribute('src')) return;
+        frameLoaded = true;
+        attachPlayer();
+      });
+      // Share the existing background music API loader instead of loading it twice.
+      if (!window.YT?.Player) {
+        const previousReady = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+          try { if (typeof previousReady === 'function') previousReady(); }
+          finally { attachPlayer(); }
+        };
+      }
+      const params = new URLSearchParams({
+        autoplay:'0', playsinline:'1', controls:'1', rel:'0',
+        enablejsapi:'1', origin:location.origin
+      });
+      frame.src = 'https://www.youtube-nocookie.com/embed/ylxPqzoy5hE?' + params.toString();
     })();
   </script>
 </body>
