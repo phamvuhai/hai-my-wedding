@@ -44,6 +44,8 @@
   let musicDisabled = false;
   try { musicDisabled = localStorage.getItem(preferenceKey) === 'off'; } catch {}
   let playbackRequested = false;
+  let filmActive = false;
+  let resumeMusicAfterFilm = false;
 
   function savePreference(disabled) {
     musicDisabled = disabled;
@@ -187,6 +189,7 @@
   }
 
   function stop() {
+    resumeMusicAfterFilm = false;
     retrySource = false;
     savePreference(true);
     playbackRequested = false;
@@ -200,7 +203,40 @@
     setPlaying(false);
   }
 
+  // A temporary film suspension never overwrites the saved music preference.
+  function suspendForFilm() {
+    if (filmActive) return;
+    filmActive = true;
+    resumeMusicAfterFilm = !musicDisabled && playbackRequested;
+    playbackRequested = false;
+    pendingStart = null;
+    clearFade();
+    clearWatchdog();
+    setLoading(false);
+    if (player) {
+      try { player.pauseVideo(); } catch {}
+    }
+    setPlaying(false);
+  }
+
+  function releaseAfterFilm() {
+    if (!filmActive) return;
+    filmActive = false;
+    const resume = resumeMusicAfterFilm && !musicDisabled;
+    resumeMusicAfterFilm = false;
+    if (resume) start(currentLang);
+  }
+
   function toggle() {
+    if (filmActive) {
+      // An explicit user choice while the film plays still takes precedence.
+      if (resumeMusicAfterFilm) stop();
+      else {
+        savePreference(false);
+        resumeMusicAfterFilm = true;
+      }
+      return;
+    }
     if (playing || loading) {
       stop();
     } else {
@@ -217,6 +253,7 @@
 
   function start(lang=currentLang) {
     if (musicDisabled) return;
+    if (filmActive) return;
     if (playbackRequested && (playing || loading) && lang === currentLang) return;
     retrySource = false;
     playbackRequested = true;
@@ -342,6 +379,8 @@
     start,
     stop,
     toggle,
+    suspendForFilm,
+    releaseAfterFilm,
     get playing(){return playing;},
     get loading(){return loading;},
     get language(){return currentLang;}
