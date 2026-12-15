@@ -5,21 +5,48 @@
 <style>
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;background:#150e15;color:#fff3dd;font-family:'Be Vietnam Pro',sans-serif;overflow:hidden}body{--gold:#edcb91;--base:#20121b}body[data-theme=ivory]{--gold:#fff0cd;--base:#47392f}body[data-theme=burgundy]{--gold:#ffcfb9;--base:#3c1424}.stage{position:relative;height:100%;height:100dvh;width:100%;isolation:isolate;background:radial-gradient(ellipse at 72% 42%,#80504e,var(--base) 65%);overflow:hidden}.photo{position:absolute;inset:0 0 0 40%;width:60%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity 1.2s;mask-image:linear-gradient(to right,transparent,#000 18%);pointer-events:none}.photo.ready{opacity:1}.stage[data-layout=full] .photo{inset:0;width:100%;mask-image:none}.stage[data-fit=contain] .photo{object-fit:contain}.veil{position:absolute;inset:0;background:linear-gradient(90deg,var(--base) 0%,transparent 77%),linear-gradient(0deg,#120a13b0,transparent 27%);opacity:.66;pointer-events:none}.stage[data-layout=full] .veil{background:linear-gradient(90deg,#160b14df,#160b1499 35%,#160b1420 85%);opacity:1}.border{position:absolute;inset:3.8%;border:1px solid #edcb9155;pointer-events:none}.border:before,.border:after{content:'';position:absolute;width:4vw;height:4vw;border-color:var(--gold);border-style:solid}.border:before{top:-1px;left:-1px;border-width:2px 0 0 2px}.border:after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}.copy{position:absolute;left:8%;width:47%;top:49%;transform:translateY(-50%);text-shadow:0 2px 18px #150b12;animation:enter 1.4s ease-out both}.kicker{color:var(--gold);font-size:clamp(11px,1.1vw,22px);letter-spacing:.28em;text-transform:uppercase;line-height:1.7}.names{font:italic 500 clamp(46px,9.4vw,180px)/.9 'Cormorant Garamond',Georgia,serif;margin:.16em 0 .2em;letter-spacing:-.045em}.names i{font-size:.61em;color:var(--gold)}.rule{display:flex;gap:10px;align-items:center;color:var(--gold);width:45%;margin:3vh 0}.rule:before,.rule:after{content:'';height:1px;background:currentColor;flex:1;opacity:.6}.date{font-size:clamp(13px,2vw,38px);letter-spacing:.2em;color:var(--gold)}.message{font:500 clamp(18px,2.5vw,48px)/1.25 'Cormorant Garamond',Georgia,serif;margin:2.2vh 0;white-space:pre-line;overflow-wrap:anywhere}.venue{font-size:clamp(10px,1.15vw,21px);letter-spacing:.09em;line-height:1.5}.spark{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:rise 12s infinite linear;opacity:0;pointer-events:none}.stage[data-motion=off] .spark{display:none}.stage[data-motion=off] .copy{animation:none}.controls{position:absolute;bottom:5%;right:5%;display:flex;gap:8px;z-index:3;transition:opacity .3s}.controls button,.controls a{border:1px solid #ffffff50;background:#130c17bb;border-radius:30px;padding:10px 14px;color:#fff;text-decoration:none;font:500 12px 'Be Vietnam Pro',sans-serif;cursor:pointer}.controls :focus-visible{outline:2px solid var(--gold)}.idle .controls{opacity:0;pointer-events:none}.idle{cursor:none}.controls:focus-within{opacity:1;pointer-events:auto}.status{position:absolute;right:5%;top:5%;font-size:12px;max-width:50%;color:var(--gold)}.status:empty{display:none}@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.7}80%{opacity:.25}100%{transform:translateY(-95vh);opacity:0}}@keyframes enter{from{opacity:0;transform:translateY(calc(-50% + 18px))}to{opacity:1;transform:translateY(-50%)}}@media(max-aspect-ratio:1/1){.photo{inset:0;width:100%;height:72%;mask-image:linear-gradient(#000 55%,transparent)}.veil,.stage[data-layout=full] .veil{background:linear-gradient(0deg,var(--base),transparent 85%);opacity:.9}.copy{left:8%;width:84%;top:66%;text-align:center}.names{font-size:clamp(48px,14vw,130px)}.rule{margin:1.8vh auto}.date{font-size:clamp(14px,4vw,30px)}.message{font-size:clamp(18px,5vw,36px);margin:1vh 0}.controls{bottom:3%}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* Cinematic shooting stars: staggered, quiet, no flashing or layout work. */
+/* Cinematic meteor shower: staggered, varied trails, no flashing or layout work. */
 #meteors{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.meteor{position:absolute;left:var(--x);top:var(--y);width:clamp(70px,13vw,260px);height:2px;border-radius:100%;background:linear-gradient(90deg,transparent 0%,var(--gold) 75%,#fffaf0 100%);filter:drop-shadow(0 0 5px var(--gold));transform-origin:right center;opacity:0;animation:meteor-flight var(--period) linear var(--delay) infinite}
+.meteor{position:absolute;left:var(--x);top:var(--y);width:clamp(55px,var(--length,13vw),350px);height:2px;border-radius:100%;background:linear-gradient(90deg,transparent 0%,var(--gold) 75%,#fffaf0 100%);box-shadow:0 0 5px #edcb9133;transform-origin:right center;opacity:0;animation:meteor-flight var(--period) linear var(--delay) infinite}
 .meteor:after{content:'';position:absolute;right:-1px;top:50%;width:5px;height:5px;border-radius:50%;background:#fff9e6;box-shadow:0 0 9px 2px var(--gold);transform:translateY(-50%)}
-@keyframes meteor-flight{0%,100%{opacity:0;transform:translate3d(0,0,0) rotate(28deg)}2%{opacity:.8}14%{opacity:.55}19%{opacity:0;transform:translate3d(38vw,21vw,0) rotate(28deg)}19.01%,99.99%{opacity:0;transform:translate3d(38vw,21vw,0) rotate(28deg)}}
+@keyframes meteor-flight{0%{opacity:0;transform:translate3d(0,0,0) rotate(28deg)}3%{opacity:var(--brightness,.8)}17%{opacity:var(--brightness,.8)}26%{opacity:0;transform:translate3d(48vw,25.5vw,0) rotate(28deg)}100%{opacity:0;transform:translate3d(48vw,25.5vw,0) rotate(28deg)}}
 .stage[data-motion=off] #meteors{display:none}
 @media(prefers-reduced-motion:reduce){#meteors{display:none!important}}
 </style></head>
 <body><main id="stage" class="stage" data-layout="split" data-fit="cover">
 <img id="photo" class="photo" alt=""><div class="veil"></div><div id="sparks" aria-hidden="true"></div><div id="meteors" aria-hidden="true">
-<span class="meteor" style="--x:-12%;--y:3%;--period:15s;--delay:.4s"></span>
-<span class="meteor" style="--x:34%;--y:-13%;--period:19s;--delay:3.7s"></span>
-<span class="meteor" style="--x:8%;--y:48%;--period:23s;--delay:7.3s"></span>
-<span class="meteor" style="--x:67%;--y:-9%;--period:17s;--delay:9.4s"></span>
-<span class="meteor" style="--x:46%;--y:58%;--period:27s;--delay:13s"></span>
+<span class="meteor" style="--x:-30%;--y:-25%;--period:9.00s;--delay:0.00s;--length:7vw;--brightness:0.55"></span>
+<span class="meteor" style="--x:7%;--y:4%;--period:13.55s;--delay:-2.17s;--length:18vw;--brightness:0.65"></span>
+<span class="meteor" style="--x:44%;--y:33%;--period:12.25s;--delay:-4.35s;--length:14vw;--brightness:0.75"></span>
+<span class="meteor" style="--x:81%;--y:62%;--period:10.95s;--delay:-6.52s;--length:10vw;--brightness:0.85"></span>
+<span class="meteor" style="--x:-3%;--y:-25%;--period:9.65s;--delay:-8.69s;--length:21vw;--brightness:0.95"></span>
+<span class="meteor" style="--x:34%;--y:4%;--period:14.20s;--delay:-10.87s;--length:17vw;--brightness:0.55"></span>
+<span class="meteor" style="--x:71%;--y:33%;--period:12.90s;--delay:-0.14s;--length:13vw;--brightness:0.65"></span>
+<span class="meteor" style="--x:-13%;--y:62%;--period:11.60s;--delay:-3.61s;--length:9vw;--brightness:0.75"></span>
+<span class="meteor" style="--x:24%;--y:-25%;--period:10.30s;--delay:-7.08s;--length:20vw;--brightness:0.85"></span>
+<span class="meteor" style="--x:61%;--y:4%;--period:9.00s;--delay:-1.56s;--length:16vw;--brightness:0.95"></span>
+<span class="meteor" style="--x:-23%;--y:33%;--period:13.55s;--delay:-8.18s;--length:12vw;--brightness:0.55"></span>
+<span class="meteor" style="--x:14%;--y:62%;--period:12.25s;--delay:-11.65s;--length:8vw;--brightness:0.65"></span>
+<span class="meteor" style="--x:51%;--y:-25%;--period:10.95s;--delay:-4.18s;--length:19vw;--brightness:0.75"></span>
+<span class="meteor" style="--x:88%;--y:4%;--period:9.65s;--delay:-8.95s;--length:15vw;--brightness:0.85"></span>
+<span class="meteor" style="--x:4%;--y:33%;--period:14.20s;--delay:-2.02s;--length:11vw;--brightness:0.95"></span>
+<span class="meteor" style="--x:41%;--y:62%;--period:12.90s;--delay:-6.79s;--length:7vw;--brightness:0.55"></span>
+<span class="meteor" style="--x:78%;--y:-25%;--period:11.60s;--delay:-11.57s;--length:18vw;--brightness:0.65"></span>
+<span class="meteor" style="--x:-6%;--y:4%;--period:10.30s;--delay:-6.04s;--length:14vw;--brightness:0.75"></span>
+<span class="meteor" style="--x:31%;--y:33%;--period:9.00s;--delay:-3.11s;--length:10vw;--brightness:0.85"></span>
+<span class="meteor" style="--x:68%;--y:62%;--period:13.55s;--delay:-0.64s;--length:21vw;--brightness:0.95"></span>
+<span class="meteor" style="--x:-16%;--y:-25%;--period:12.25s;--delay:-6.71s;--length:17vw;--brightness:0.55"></span>
+<span class="meteor" style="--x:21%;--y:4%;--period:10.95s;--delay:-1.83s;--length:13vw;--brightness:0.65"></span>
+<span class="meteor" style="--x:58%;--y:33%;--period:9.65s;--delay:-9.21s;--length:9vw;--brightness:0.75"></span>
+<span class="meteor" style="--x:-26%;--y:62%;--period:14.20s;--delay:-7.38s;--length:20vw;--brightness:0.85"></span>
+<span class="meteor" style="--x:11%;--y:-25%;--period:12.90s;--delay:-0.55s;--length:16vw;--brightness:0.95"></span>
+<span class="meteor" style="--x:48%;--y:4%;--period:11.60s;--delay:-7.93s;--length:12vw;--brightness:0.55"></span>
+<span class="meteor" style="--x:85%;--y:33%;--period:10.30s;--delay:-5.00s;--length:8vw;--brightness:0.65"></span>
+<span class="meteor" style="--x:1%;--y:62%;--period:9.00s;--delay:-4.67s;--length:19vw;--brightness:0.75"></span>
+<span class="meteor" style="--x:38%;--y:-25%;--period:13.55s;--delay:-6.64s;--length:15vw;--brightness:0.85"></span>
+<span class="meteor" style="--x:75%;--y:4%;--period:12.25s;--delay:-1.77s;--length:11vw;--brightness:0.95"></span>
+<span class="meteor" style="--x:-9%;--y:33%;--period:10.95s;--delay:-10.44s;--length:7vw;--brightness:0.55"></span>
+<span class="meteor" style="--x:28%;--y:62%;--period:9.65s;--delay:-9.46s;--length:18vw;--brightness:0.65"></span>
 </div><div class="border"></div>
 <section class="copy"><div id="kicker" class="kicker">The Wedding of · Lễ Vu Quy</div><h1 class="names"><span id="groom">Hải</span> <i>&amp;</i> <span id="bride">Mỹ</span></h1><div class="rule" aria-hidden="true">◇</div><div id="date" class="date">18 · 12 · 2026</div><p id="message" class="message">Trân trọng chào đón quý vị đến chung vui cùng chúng tôi.</p><div id="venue" class="venue">Gold Palace · Sảnh Diamond</div></section>
 <div id="status" class="status" role="status"></div><div class="controls"><button id="refresh">Làm mới</button><button id="full">Toàn màn hình ⛶</button><button id="hide">Ẩn điều khiển</button></div></main>
