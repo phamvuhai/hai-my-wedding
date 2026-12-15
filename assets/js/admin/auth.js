@@ -46,7 +46,9 @@
     document.getElementById('guestsTab').classList.toggle('hidden', tab !== 'guests');
     document.getElementById('albumTab').classList.toggle('hidden', tab !== 'album');
     document.getElementById('v3Tab').classList.toggle('hidden', tab !== 'v3');
-    const titles = {overview:'Tổng quan',content:'Nội dung website',rsvp:'RSVP',guests:'Khách mời',album:'Album',v3:'Thiết kế website'};
+    document.getElementById('showTab').classList.toggle('hidden', tab !== 'show');
+    if (tab === 'show') document.dispatchEvent(new Event('admin:show'));
+    const titles = {overview:'Tổng quan',content:'Nội dung website',rsvp:'RSVP',guests:'Khách mời',album:'Album',v3:'Thiết kế website',show:'Wedding Show'};
     document.getElementById('pageTitle').textContent = titles[tab] || 'Admin';
 
     if (tab === 'overview') document.dispatchEvent(new Event('admin:overview'));
